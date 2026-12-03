@@ -1,0 +1,44 @@
+name: mektep53
+description: "№53 мектеп — қоңырау кестесі, хабарландырулар, мерекелер."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+  flutter_local_notifications: ^19.5.0
+  timezone: ^0.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/default_data.json
+    - assets/school.jpg
+  fonts:
+    - family: Montserrat
+      fonts:
+        - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Montserrat-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Montserrat-Black.ttf
+          weight: 900
+    - family: Golos
+      fonts:
+        - asset: assets/fonts/Golos-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Golos-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Golos-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Golos-Bold.ttf
+          weight: 700

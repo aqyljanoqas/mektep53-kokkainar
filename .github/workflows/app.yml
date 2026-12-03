@@ -1,0 +1,82 @@
+name: Қосымша (APK)
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/app.yml']
+  pull_request:
+    paths: ['app/**', '.github/workflows/app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Android жобасын толықтыру
+        run: |
+          flutter create --platforms=android --org kz.kokkainar --project-name mektep53 .
+          python3 tool/patch_android.py
+
+      - run: flutter pub get
+
+      - name: Тесттер
+        run: flutter test
+
+      - name: Қолтаңба кілті
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::KEYSTORE_BASE64 құпиясы жоқ — APK уақытша кілтпен жасалады, Releases-ке шықпайды"
+          fi
+
+      - name: APK құрастыру
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          flutter build apk --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }}
+          cp build/app/outputs/flutter-apk/app-release.apk ../mektep53.apk
+
+      - name: APK (тексеру үшін)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mektep53-apk
+          path: mektep53.apk
+          retention-days: 7
+
+      - name: Releases бетіне шығару
+        if: env.KEYSTORE_PATH != '' && github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: '№53 мектеп 1.0.${{ github.run_number }}'
+          body: 'Телефонға орнату: mektep53.apk файлын жүктеп, ашыңыз.'
+          files: mektep53.apk
+          make_latest: true
