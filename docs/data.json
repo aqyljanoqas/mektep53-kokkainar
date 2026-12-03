@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-12-03T22:21:52",
+ "updated": "2026-12-03T22:23:06",
  "school": {
   "name": "Бердібек Соқпақбаев атындағы №53 орта мектеп",
   "place": "Іле ауданы, Көкқайнар ауылы"
@@ -77,11 +77,11 @@
  "holidays": [],
  "items": [
   {
-   "id": 4,
+   "id": 5,
    "kind": "announce",
-   "text": "Іле ауданы білім бөлімі",
-   "until": null,
-   "photo": "photos/7bf5fea3d4bf4e9e.jpg"
+   "text": "Қазақтар қайдасыңдар?",
+   "until": "2027-01-01",
+   "photo": null
   }
  ],
  "timetable": []
