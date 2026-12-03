@@ -50,7 +50,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               _Hero(now: _now),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 112, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 172, 16, 0),
                 child: _TimerCard(status: st, bells: bells, mine: mine),
               ),
             ],
@@ -87,8 +87,8 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 176,
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 14, 20, 0),
+      height: 236,
+      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 0),
       decoration: const BoxDecoration(
         image: DecorationImage(
           image: AssetImage('assets/school.jpg'),
@@ -97,28 +97,27 @@ class _Hero extends StatelessWidget {
           colorFilter: ColorFilter.mode(Color(0x99031224), BlendMode.srcOver),
         ),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.yellow, width: 2)),
-            child: Text('53', style: head(17, weight: FontWeight.w900, color: C.yellow)),
+          Row(
+            children: [
+              const SchoolLogo(size: 52),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text('Б.Соқпақбаев атындағы\n№53 орта мектеп',
+                    style: head(17, color: Colors.white).copyWith(height: 1.25)),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('№53 орта мектеп', style: head(18, color: Colors.white)),
-                const SizedBox(height: 2),
-                Text(kzHeaderDate(now), style: body(13, color: const Color(0xFFD6E6F2))),
-              ],
-            ),
+          const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(child: Text(kzHeaderDate(now), style: body(14, color: const Color(0xFFD6E6F2)))),
+              Text(hm(now.hour * 60 + now.minute), style: head(34, weight: FontWeight.w900, color: Colors.white)),
+            ],
           ),
-          Text(hm(now.hour * 60 + now.minute), style: head(28, color: Colors.white)),
         ],
       ),
     );

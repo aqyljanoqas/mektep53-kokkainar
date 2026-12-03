@@ -132,3 +132,29 @@ class PageTitle extends StatelessWidget {
     );
   }
 }
+
+/// Мектеп логотипі (assets/logo.png). Файл жоқ болса — «53» белгісі.
+class SchoolLogo extends StatelessWidget {
+  final double size;
+  const SchoolLogo({super.key, this.size = 44});
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: C.yellow, width: 2)),
+      child: Text('53', style: head(size * 0.38, weight: FontWeight.w900, color: C.yellow)),
+    );
+    return ClipOval(
+      child: Container(
+        width: size,
+        height: size,
+        color: Colors.white,
+        padding: EdgeInsets.all(size * 0.06),
+        child: Image.asset('assets/logo.png', fit: BoxFit.contain, errorBuilder: (_, __, ___) => badge),
+      ),
+    );
+  }
+}

@@ -23,6 +23,7 @@ flutter:
   assets:
     - assets/default_data.json
     - assets/school.jpg
+    - assets/logo.png
   fonts:
     - family: Montserrat
       fonts:
