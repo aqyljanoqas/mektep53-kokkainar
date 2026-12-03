@@ -72,7 +72,7 @@ jobs:
           retention-days: 7
 
       - name: Releases бетіне шығару
-        if: env.KEYSTORE_PATH != '' && github.event_name != 'pull_request'
+        if: env.KEYSTORE_PATH != '' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}

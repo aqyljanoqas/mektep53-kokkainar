@@ -46,12 +46,12 @@ ThemeData buildTheme() {
   );
 }
 
-/// Ауысым ауыстырғыш (1-ауысым / 2-ауысым)
-class ShiftSwitch extends StatelessWidget {
-  final List<String> keys;
-  final String value;
-  final ValueChanged<String> onChanged;
-  const ShiftSwitch({super.key, required this.keys, required this.value, required this.onChanged});
+/// Бірнеше нұсқаның бірін таңдау (ауысым, Менің/Сынып/Мұғалім).
+class Segmented extends StatelessWidget {
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onChanged;
+  const Segmented({super.key, required this.labels, required this.index, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -60,28 +60,31 @@ class ShiftSwitch extends StatelessWidget {
       decoration: BoxDecoration(color: C.line, borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
-          for (final k in keys)
+          for (var i = 0; i < labels.length; i++)
             Expanded(
               child: Semantics(
-                selected: k == value,
+                selected: i == index,
                 button: true,
                 child: GestureDetector(
-                  onTap: () => onChanged(k),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(i),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
                     height: 44,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: k == value ? Colors.white : Colors.transparent,
+                      color: i == index ? Colors.white : Colors.transparent,
                       borderRadius: BorderRadius.circular(11),
-                      boxShadow: k == value
+                      boxShadow: i == index
                           ? const [BoxShadow(color: Color(0x14000000), blurRadius: 3, offset: Offset(0, 1))]
                           : null,
                     ),
-                    child: Text('$k-ауысым',
+                    child: Text(labels[i],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: head(14,
-                            weight: k == value ? FontWeight.w800 : FontWeight.w700,
-                            color: k == value ? C.navy : C.muted)),
+                            weight: i == index ? FontWeight.w800 : FontWeight.w700,
+                            color: i == index ? C.navy : C.muted)),
                   ),
                 ),
               ),
@@ -90,6 +93,21 @@ class ShiftSwitch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Ауысым ауыстырғыш (1-ауысым / 2-ауысым)
+class ShiftSwitch extends StatelessWidget {
+  final List<String> keys;
+  final String value;
+  final ValueChanged<String> onChanged;
+  const ShiftSwitch({super.key, required this.keys, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => Segmented(
+        labels: [for (final k in keys) '$k-ауысым'],
+        index: keys.indexOf(value).clamp(0, keys.length - 1).toInt(),
+        onChanged: (i) => onChanged(keys[i]),
+      );
 }
 
 class PageTitle extends StatelessWidget {

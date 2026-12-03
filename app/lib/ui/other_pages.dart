@@ -6,6 +6,7 @@ import '../logic/models.dart';
 import '../logic/schedule.dart';
 import '../state.dart';
 import 'theme.dart';
+import 'timetable_page.dart' show chooseWhoAmI;
 
 const _monthsDat = [
   'қаңтарға', 'ақпанға', 'наурызға', 'сәуірге', 'мамырға', 'маусымға',
@@ -267,6 +268,34 @@ class SettingsPage extends StatelessWidget {
   final AppState state;
   const SettingsPage({super.key, required this.state});
 
+  Future<void> _changeWho(BuildContext context) async {
+    final role = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.school_outlined, color: C.blue),
+              title: Text('Мұғаліммін', style: body(16, weight: FontWeight.w600)),
+              onTap: () => Navigator.pop(ctx, 'teacher'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.backpack_outlined, color: C.blue),
+              title: Text('Оқушымын не ата-анамын', style: body(16, weight: FontWeight.w600)),
+              onTap: () => Navigator.pop(ctx, 'student'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (role == null || !context.mounted) return;
+    await chooseWhoAmI(context, state, role);
+  }
+
   Widget _section(String t) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
         child: Text(t, style: head(13, color: C.muted)),
@@ -322,24 +351,30 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
         ),
-        _section('Жалпы'),
+        _section('Сабақ кестесі'),
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 16),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: C.line),
           ),
-          child: Row(
-            children: [
-              Expanded(child: Text('Менің сыныбым', style: body(15, weight: FontWeight.w600))),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(color: const Color(0xFFFFF4CC), borderRadius: BorderRadius.circular(8)),
-                child: Text('жақында', style: body(12, weight: FontWeight.w700, color: const Color(0xFF7A5E00))),
-              ),
-            ],
+          child: ListTile(
+            title: Text(
+              s.isTeacher ? 'Мұғалім' : (s.isStudent ? 'Оқушы / ата-ана' : 'Сіз кімсіз?'),
+              style: body(12, color: C.muted),
+            ),
+            subtitle: Text(
+              s.isTeacher || s.isStudent ? s.me : 'Таңдалмаған',
+              style: body(16, weight: FontWeight.w600),
+            ),
+            trailing: state.data.timetable.isEmpty
+                ? null
+                : TextButton(
+                    onPressed: () => _changeWho(context),
+                    child: Text(s.isTeacher || s.isStudent ? 'Өзгерту' : 'Таңдау',
+                        style: body(14, weight: FontWeight.w700, color: C.blue)),
+                  ),
           ),
         ),
         const SizedBox(height: 18),

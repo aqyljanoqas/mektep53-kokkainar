@@ -9,6 +9,7 @@ import '../logic/models.dart';
 import '../logic/schedule.dart';
 import '../state.dart';
 import 'theme.dart';
+import 'timetable_page.dart' show myLessonLine;
 
 class HomePage extends StatefulWidget {
   final AppState state;
@@ -39,6 +40,7 @@ class _HomePageState extends State<HomePage> {
     final s = widget.state;
     final bells = s.bells;
     final st = dayStatus(_now, bells, schoolDays: s.data.schoolDays, holidays: s.data.holidays);
+    final mine = st.counting && st.lesson != null ? myLessonLine(s, _now.weekday, st.lesson!, s.settings.shift) : null;
     return RefreshIndicator(
       onRefresh: () => s.refresh(force: true),
       child: ListView(
@@ -49,7 +51,7 @@ class _HomePageState extends State<HomePage> {
               _Hero(now: _now),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 112, 16, 0),
-                child: _TimerCard(status: st, bells: bells),
+                child: _TimerCard(status: st, bells: bells, mine: mine),
               ),
             ],
           ),
@@ -133,7 +135,8 @@ String countdown(Duration d) {
 class _TimerCard extends StatelessWidget {
   final DayStatus status;
   final List<Bell> bells;
-  const _TimerCard({required this.status, required this.bells});
+  final String? mine;
+  const _TimerCard({required this.status, required this.bells, this.mine});
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +176,10 @@ class _TimerCard extends StatelessWidget {
                 if (foot != null) ...[
                   const SizedBox(height: 4),
                   Text(foot, style: body(12, color: C.muted)),
+                ],
+                if (mine != null) ...[
+                  const SizedBox(height: 6),
+                  Text(mine!, style: body(13, weight: FontWeight.w700, color: C.navy)),
                 ],
               ],
             ),

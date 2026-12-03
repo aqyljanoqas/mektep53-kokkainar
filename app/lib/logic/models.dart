@@ -93,6 +93,28 @@ class NewsItem {
 
 List<Object?> _list(Object? v) => v is List ? v : const [];
 
+/// Сабақ кестесіндегі бір жазба (бір сынып, бір күн, бір сабақ, бір топ).
+class TtLesson {
+  final String cls;
+  final int day; // 1 = дүйсенбі
+  final int n; // сабақ нөмірі
+  final String shift;
+  final String subject;
+  final String teacher;
+  final String group;
+  final String room;
+  const TtLesson(this.cls, this.day, this.n, this.shift, this.subject, this.teacher, this.group, this.room);
+
+  static TtLesson? fromJson(Object? v) {
+    if (v is! Map) return null;
+    final c = v['c'], d = v['d'], n = v['n'];
+    if (c is! String || d is! int || n is! int || d < 1 || d > 7 || n < 1) return null;
+    String str(Object? x) => x is String ? x : '';
+    return TtLesson(c, d, n, str(v['sh']).isEmpty ? '1' : str(v['sh']), str(v['s']), str(v['t']), str(v['g']),
+        str(v['r']));
+  }
+}
+
 class SchoolData {
   final String schoolName;
   final String schoolPlace;
@@ -100,6 +122,7 @@ class SchoolData {
   final Map<String, List<Bell>> shifts;
   final List<Holiday> holidays;
   final List<NewsItem> items;
+  final List<TtLesson> timetable;
   final DateTime? updated;
 
   const SchoolData({
@@ -109,6 +132,7 @@ class SchoolData {
     required this.shifts,
     required this.holidays,
     required this.items,
+    this.timetable = const [],
     this.updated,
   });
 
@@ -141,6 +165,7 @@ class SchoolData {
       shifts: shifts,
       holidays: _list(j['holidays']).map(Holiday.fromJson).whereType<Holiday>().toList(),
       items: _list(j['items']).map(NewsItem.fromJson).whereType<NewsItem>().toList(),
+      timetable: _list(j['timetable']).map(TtLesson.fromJson).whereType<TtLesson>().toList(),
       updated: j['updated'] is String ? DateTime.tryParse(j['updated'] as String) : null,
     );
   }

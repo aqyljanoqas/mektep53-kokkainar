@@ -5,6 +5,7 @@ import 'state.dart';
 import 'ui/home_page.dart';
 import 'ui/other_pages.dart';
 import 'ui/theme.dart';
+import 'ui/timetable_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -69,6 +70,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
             index: _tab,
             children: [
               HomePage(state: widget.state),
+              TimetablePage(state: widget.state),
               NewsPage(state: widget.state),
               HolidaysPage(state: widget.state),
               SettingsPage(state: widget.state),
@@ -79,7 +81,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           selectedIndex: _tab,
           onDestinationSelected: (i) => setState(() => _tab = i),
           destinations: const [
-            NavigationDestination(icon: Icon(Icons.schedule_outlined), selectedIcon: Icon(Icons.schedule), label: 'Кесте'),
+            NavigationDestination(icon: Icon(Icons.schedule_outlined), selectedIcon: Icon(Icons.schedule), label: 'Басты'),
+            NavigationDestination(icon: Icon(Icons.table_chart_outlined), selectedIcon: Icon(Icons.table_chart), label: 'Сабақтар'),
             NavigationDestination(icon: Icon(Icons.campaign_outlined), selectedIcon: Icon(Icons.campaign), label: 'Хабарлар'),
             NavigationDestination(icon: Icon(Icons.event_outlined), selectedIcon: Icon(Icons.event), label: 'Мерекелер'),
             NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'Баптау'),
