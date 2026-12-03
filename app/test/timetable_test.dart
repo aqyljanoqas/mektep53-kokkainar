@@ -48,4 +48,12 @@ void main() {
     expect(shiftOfClass(tt, '10А'), '1');
     expect(shiftOfClass(tt, '7В'), isNull);
   });
+
+  test('қазақ әліпбиі бойынша', () {
+    final l = ['5Ё', '5Ғ', '5Ә', '5А', '5Е', '5Б', '10А'];
+    final lessons = [for (final c in l) TtLesson(c, 1, 1, '2', 'М', 'Ақжол Т.', '', '')];
+    expect(classesOf(lessons), ['5А', '5Ә', '5Б', '5Ғ', '5Е', '5Ё', '10А']);
+    final names = ['Алия С.', 'Ақжол Т.', 'Қамбар К.', 'Курбанбек Е.', 'Әсел А.'];
+    expect(names..sort(kzCompare), ['Ақжол Т.', 'Алия С.', 'Әсел А.', 'Курбанбек Е.', 'Қамбар К.']);
+  });
 }

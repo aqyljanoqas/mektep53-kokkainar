@@ -3,20 +3,37 @@ library;
 
 import 'models.dart';
 
+const _kzAbc = 'АӘБВГҒДЕЁЖЗИЙКҚЛМНҢОӨПРСТУҰҮФХҺЦЧШЩЪЫІЬЭЮЯ';
+
+/// Қазақ әліпбиінің реті бойынша салыстыру (Ә — А-дан кейін, Қ — К-дан кейін т.с.с.).
+int kzCompare(String a, String b) {
+  int code(String ch) {
+    final i = _kzAbc.indexOf(ch.toUpperCase());
+    return i >= 0 ? i : 1000 + ch.codeUnitAt(0);
+  }
+
+  final n = a.length < b.length ? a.length : b.length;
+  for (var i = 0; i < n; i++) {
+    final c = code(a[i]).compareTo(code(b[i]));
+    if (c != 0) return c;
+  }
+  return a.length.compareTo(b.length);
+}
+
 int _grade(String cls) => int.tryParse(RegExp(r'^\d+').stringMatch(cls) ?? '') ?? 99;
 
-/// 5А, 5Ә, 6А, ..., 10А, 11Б — сан бойынша, сосын әріп бойынша.
+/// 5А, 5Ә, 5Б, ..., 10А, 11Б — сан бойынша, сосын қазақ әліпбиі бойынша.
 List<String> classesOf(List<TtLesson> tt) {
   final set = tt.map((l) => l.cls).toSet().toList();
   set.sort((a, b) {
     final g = _grade(a).compareTo(_grade(b));
-    return g != 0 ? g : a.compareTo(b);
+    return g != 0 ? g : kzCompare(a, b);
   });
   return set;
 }
 
 List<String> teachersOf(List<TtLesson> tt) =>
-    (tt.map((l) => l.teacher).where((t) => t.isNotEmpty).toSet().toList())..sort();
+    (tt.map((l) => l.teacher).where((t) => t.isNotEmpty).toSet().toList())..sort(kzCompare);
 
 /// Кестеде сабағы бар күндер (дүйсенбі..сенбі).
 List<int> daysOf(List<TtLesson> tt) {
