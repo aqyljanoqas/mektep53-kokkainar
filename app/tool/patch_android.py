@@ -17,6 +17,10 @@ def must(pattern: str, repl: str, text: str) -> str:
     return new
 
 
+# lintVital Firebase плагинінде құлап қалады (lint-тің өз қатесі) — release құрастыруда өшіреміз
+if "checkReleaseBuilds" not in s:
+    s = must(r"\nandroid\s*\{", "\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }", s)
+
 if "isCoreLibraryDesugaringEnabled" not in s:
     s = must(r"compileOptions\s*\{", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", s)
 
