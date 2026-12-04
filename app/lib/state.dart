@@ -6,10 +6,16 @@ import 'data/weather.dart';
 import 'logic/models.dart';
 import 'services/home_widget.dart';
 import 'services/notifications.dart';
+import 'services/push.dart';
 
 class AppState extends ChangeNotifier {
   final _repo = Repository();
   final _notifier = Notifier();
+  final _push = Push();
+
+  /// Firebase-тен келген, бірақ data.json-ға әлі жетпеген шұғыл хабарлама.
+  SchoolAlert? _pushed;
+  DateTime? _pushedAt;
 
   late SchoolData data;
   AppSettings settings = const AppSettings();
@@ -25,6 +31,20 @@ class AppState extends ChangeNotifier {
     }
     await _notifier.init();
     _sideEffects();
+    _push.init(onAlert: (a, {required foreground}) {
+      _pushed = a;
+      _pushedAt = DateTime.now();
+      if (foreground) _notifier.showAlert(a.id, a.text);
+      notifyListeners();
+      refresh(force: true);
+    });
+  }
+
+  /// Бүгінгі шұғыл хабарлама (ең жаңасы), болмаса null.
+  SchoolAlert? alertNow(DateTime now) {
+    final list = [data.alert, _pushed].whereType<SchoolAlert>().where((a) => a.activeOn(now)).toList()
+      ..sort((a, b) => b.id.compareTo(a.id));
+    return list.firstOrNull;
   }
 
   List<Bell> get bells => data.bellsFor(settings.shift);
@@ -39,6 +59,9 @@ class AppState extends ChangeNotifier {
     final results = await Future.wait([_repo.refresh(), fetchWeather()]);
     final fresh = results[0] as SchoolData?;
     if (fresh != null) {
+      // Сервердегі деректер пуштан кейін жаңарса — шындық сонда (хабарлама алынып тасталуы да мүмкін).
+      final at = _pushedAt, upd = fresh.updated;
+      if (at != null && upd != null && upd.isAfter(at)) _pushed = null;
       data = fresh;
       _sideEffects();
     }
@@ -57,7 +80,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> askPermissionOnce() async {
-    if (settings.notifyBell || settings.notifyHoliday) await _notifier.requestPermission();
+    await _notifier.requestPermission(); // шұғыл хабарлама үшін әрқашан керек
     _sideEffects();
   }
 

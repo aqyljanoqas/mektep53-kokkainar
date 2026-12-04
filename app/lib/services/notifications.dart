@@ -20,6 +20,12 @@ class Notifier {
       await _plugin.initialize(
         const InitializationSettings(android: AndroidInitializationSettings('@drawable/ic_stat_bell')),
       );
+      await _android?.createNotificationChannel(const AndroidNotificationChannel(
+        'alerts',
+        'Шұғыл хабарлама',
+        description: 'Мектептен келетін шұғыл хабарламалар',
+        importance: Importance.max,
+      ));
       _ready = true;
     } catch (_) {
       _ready = false;
@@ -44,6 +50,23 @@ class Notifier {
     'Мерекелер мен каникулдар',
     channelDescription: 'Сабақ болмайтын күннің алдындағы кеш',
   );
+
+  /// Қосымша ашық тұрғанда келген шұғыл хабарламаны көрсету (Firebase оны өзі көрсетпейді).
+  Future<void> showAlert(int id, String text) async {
+    if (!_ready) return;
+    try {
+      await _plugin.show(
+        3000 + id % 1000,
+        '🚨 №53 мектеп',
+        text,
+        const NotificationDetails(
+          android: AndroidNotificationDetails('alerts', 'Шұғыл хабарлама',
+              importance: Importance.max, priority: Priority.max,
+              styleInformation: BigTextStyleInformation('')),
+        ),
+      );
+    } catch (_) {}
+  }
 
   /// Барлық хабарламаны алдағы 7 күнге қайта қояды.
   Future<void> reschedule(SchoolData data, AppSettings s) async {

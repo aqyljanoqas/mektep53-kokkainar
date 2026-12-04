@@ -56,6 +56,17 @@
             </intent-filter>
         </receiver>
 
+        <!-- Firebase шұғыл хабарламасы: арна, белгіше, түс -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="alerts" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_bell" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/alert_red" />
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

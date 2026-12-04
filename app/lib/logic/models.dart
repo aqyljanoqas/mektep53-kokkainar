@@ -115,6 +115,24 @@ class TtLesson {
   }
 }
 
+/// Шұғыл хабарлама — күн соңына дейін басты бетте қызыл жолақ болып тұрады.
+class SchoolAlert {
+  final int id;
+  final String text;
+  final DateTime until;
+  const SchoolAlert(this.id, this.text, this.until);
+
+  bool activeOn(DateTime now) => text.isNotEmpty && !until.isBefore(dateOnly(now));
+
+  static SchoolAlert? fromJson(Object? v) {
+    if (v is! Map) return null;
+    final id = v['id'], text = v['text'], until = parseDay(v['until']);
+    final n = id is int ? id : int.tryParse('$id');
+    if (n == null || text is! String || text.trim().isEmpty || until == null) return null;
+    return SchoolAlert(n, text.trim(), until);
+  }
+}
+
 class SchoolData {
   final String schoolName;
   final String schoolPlace;
@@ -123,6 +141,7 @@ class SchoolData {
   final List<Holiday> holidays;
   final List<NewsItem> items;
   final List<TtLesson> timetable;
+  final SchoolAlert? alert;
   final DateTime? updated;
 
   const SchoolData({
@@ -133,6 +152,7 @@ class SchoolData {
     required this.holidays,
     required this.items,
     this.timetable = const [],
+    this.alert,
     this.updated,
   });
 
@@ -166,6 +186,7 @@ class SchoolData {
       holidays: _list(j['holidays']).map(Holiday.fromJson).whereType<Holiday>().toList(),
       items: _list(j['items']).map(NewsItem.fromJson).whereType<NewsItem>().toList(),
       timetable: _list(j['timetable']).map(TtLesson.fromJson).whereType<TtLesson>().toList(),
+      alert: SchoolAlert.fromJson(j['alert']),
       updated: j['updated'] is String ? DateTime.tryParse(j['updated'] as String) : null,
     );
   }

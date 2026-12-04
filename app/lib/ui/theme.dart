@@ -158,3 +158,42 @@ class SchoolLogo extends StatelessWidget {
     );
   }
 }
+
+/// Шұғыл хабарламаның қызыл жолағы.
+class AlertBanner extends StatelessWidget {
+  final String text;
+  const AlertBanner(this.text, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        padding: const EdgeInsets.fromLTRB(14, 12, 16, 14),
+        decoration: BoxDecoration(color: const Color(0xFFC62828), borderRadius: BorderRadius.circular(18)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(top: 2),
+              child: Icon(Icons.campaign, color: Colors.white, size: 26),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('ШҰҒЫЛ ХАБАРЛАМА',
+                      style: head(11, color: const Color(0xFFFFE0E0)).copyWith(letterSpacing: 1.2)),
+                  const SizedBox(height: 4),
+                  Text(text, style: body(16, weight: FontWeight.w700, color: Colors.white)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

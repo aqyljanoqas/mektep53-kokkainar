@@ -55,6 +55,7 @@ class _HomePageState extends State<HomePage> {
               ),
             ],
           ),
+          if (s.alertNow(_now) != null) AlertBanner(s.alertNow(_now)!.text),
           if (s.weather != null) _WeatherRow(w: s.weather!),
           if (s.data.shiftKeys.length > 1)
             Padding(

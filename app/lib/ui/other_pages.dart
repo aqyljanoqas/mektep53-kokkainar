@@ -48,6 +48,11 @@ class NewsPage extends StatelessWidget {
         padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top, bottom: 24),
         children: [
           const PageTitle('Хабарландырулар', subtitle: 'Фойедегі экранмен бірдей'),
+          if (state.alertNow(DateTime.now()) != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: AlertBanner(state.alertNow(DateTime.now())!.text),
+            ),
           if (items.isEmpty) const _Empty(Icons.campaign_outlined, 'Әзірге хабарландыру жоқ'),
           for (final i in items)
             Padding(

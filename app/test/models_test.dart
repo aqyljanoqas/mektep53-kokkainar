@@ -64,4 +64,16 @@ void main() {
     expect(kzDaysLeft(1), 'ертең');
     expect(kzDaysLeft(13), '13 күн');
   });
+
+  test('шұғыл хабарлама тек өз күні көрінеді', () {
+    final d = SchoolData.fromJson({
+      'alert': {'id': 3, 'text': 'Бүгін сабақ жоқ', 'until': '2026-12-04'},
+    });
+    expect(d.alert!.id, 3);
+    expect(d.alert!.activeOn(DateTime(2026, 12, 4, 23, 59)), isTrue);
+    expect(d.alert!.activeOn(DateTime(2026, 12, 5, 0, 1)), isFalse);
+    expect(SchoolData.fromJson({'alert': null}).alert, isNull);
+    expect(SchoolData.fromJson({'alert': {'id': '4', 'text': ' ', 'until': '2026-12-04'}}).alert, isNull);
+    expect(SchoolAlert.fromJson({'id': '7', 'text': 'Push', 'until': '2026-12-04'})!.id, 7);
+  });
 }

@@ -17,3 +17,4 @@ android/**/GeneratedPluginRegistrant.java
 *.jks
 *.keystore
 key.properties
+android/app/google-services.json

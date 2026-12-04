@@ -46,5 +46,21 @@ if 'create("release")' not in s:
 if "desugar_jdk_libs" not in s:
     s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n'
 
+# Firebase: google-services.json болса ғана (CI оны GOOGLE_SERVICES_JSON құпиясынан жазады)
+if (path.parent / "google-services.json").exists():
+    if 'id("com.google.gms.google-services")' not in s:
+        s = must(r'(id\("com\.android\.application"\)[^\n]*\n)', r'\1    id("com.google.gms.google-services")\n', s)
+    settings = path.parent.parent / "settings.gradle.kts"
+    st = settings.read_text(encoding="utf-8")
+    if "com.google.gms.google-services" not in st:
+        new, n = re.subn(r'(id\("com\.android\.application"\)[^\n]*\n)',
+                         r'\1    id("com.google.gms.google-services") version "4.4.2" apply false\n', st, count=1)
+        if n != 1:
+            sys.exit("patch_android: settings.gradle.kts-те com.android.application табылмады")
+        settings.write_text(new, encoding="utf-8")
+    print("patch_android: Firebase қосылды")
+else:
+    print("patch_android: google-services.json жоқ — Firebase-сіз құрастырылады")
+
 path.write_text(s, encoding="utf-8")
 print("patch_android: дайын")
