@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../data/repository.dart';
@@ -330,32 +331,34 @@ class SettingsPage extends StatelessWidget {
                 style: body(12, color: C.muted)),
           ),
         ],
-        _section('Хабарламалар'),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: C.line),
+        if (!kIsWeb) ...[
+          _section('Хабарламалар'),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: C.line),
+            ),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  value: s.notifyBell,
+                  onChanged: (v) => state.updateSettings(s.copyWith(notifyBell: v)),
+                  title: Text('Қоңырауға 5 минут қалғанда', style: body(15, weight: FontWeight.w600)),
+                  subtitle: Text('Әр сабақтың соңында', style: body(12, color: C.muted)),
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16, color: C.line),
+                SwitchListTile(
+                  value: s.notifyHoliday,
+                  onChanged: (v) => state.updateSettings(s.copyWith(notifyHoliday: v)),
+                  title: Text('Каникул мен мереке алдында', style: body(15, weight: FontWeight.w600)),
+                  subtitle: Text('Бір күн бұрын, кешкі 19:00-де', style: body(12, color: C.muted)),
+                ),
+              ],
+            ),
           ),
-          child: Column(
-            children: [
-              SwitchListTile(
-                value: s.notifyBell,
-                onChanged: (v) => state.updateSettings(s.copyWith(notifyBell: v)),
-                title: Text('Қоңырауға 5 минут қалғанда', style: body(15, weight: FontWeight.w600)),
-                subtitle: Text('Әр сабақтың соңында', style: body(12, color: C.muted)),
-              ),
-              const Divider(height: 1, indent: 16, endIndent: 16, color: C.line),
-              SwitchListTile(
-                value: s.notifyHoliday,
-                onChanged: (v) => state.updateSettings(s.copyWith(notifyHoliday: v)),
-                title: Text('Каникул мен мереке алдында', style: body(15, weight: FontWeight.w600)),
-                subtitle: Text('Бір күн бұрын, кешкі 19:00-де', style: body(12, color: C.muted)),
-              ),
-            ],
-          ),
-        ),
+        ],
         _section('Сабақ кестесі'),
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 16),

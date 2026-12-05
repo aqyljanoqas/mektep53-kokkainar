@@ -1,0 +1,55 @@
+name: Сайт және веб-нұсқа (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'docs/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Веб-нұсқаны құрастыру
+        working-directory: app
+        run: |
+          flutter create --platforms=web --org kz.kokkainar --project-name mektep53 .
+          python3 tool/patch_web.py
+          flutter pub get
+          flutter build web --release --base-href /mektep53-kokkainar/app/
+
+      - name: Сайтты жинау (docs + /app)
+        run: |
+          mkdir -p _site
+          cp -r docs/. _site/
+          cp -r app/build/web _site/app
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

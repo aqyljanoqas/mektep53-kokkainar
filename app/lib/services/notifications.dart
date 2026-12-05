@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -7,13 +8,16 @@ import '../logic/models.dart';
 import '../logic/plan.dart';
 
 class Notifier {
-  final _plugin = FlutterLocalNotificationsPlugin();
+  // Веб-нұсқада (iPhone) жергілікті хабарлама жоқ — плагин мүлде жасалмайды.
+  final FlutterLocalNotificationsPlugin? _p = kIsWeb ? null : FlutterLocalNotificationsPlugin();
+  FlutterLocalNotificationsPlugin get _plugin => _p!;
   bool _ready = false;
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
-      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      _p?.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
   Future<void> init() async {
+    if (_p == null) return;
     try {
       tzdata.initializeTimeZones();
       tz.setLocalLocation(tz.getLocation('Asia/Almaty'));

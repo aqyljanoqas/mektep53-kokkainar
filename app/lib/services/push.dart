@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../logic/models.dart';
@@ -11,6 +12,7 @@ class Push {
   Future<void> init({
     required void Function(SchoolAlert alert, {required bool foreground}) onAlert,
   }) async {
+    if (kIsWeb) return; // веб-нұсқа шұғыл хабарламаны сайт ашылғанда қызыл жолақпен көрсетеді
     try {
       await Firebase.initializeApp();
       final fm = FirebaseMessaging.instance;
